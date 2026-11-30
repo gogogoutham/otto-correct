@@ -3,7 +3,7 @@
  * DATABASE_URL is set (as in CI); skipped otherwise. Uses its own throwaway user.
  */
 import { randomUUID } from 'node:crypto';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -18,7 +18,7 @@ import {
 } from './collection.js';
 import { fakeKaikki } from './dictionary/fixtures/fake-kaikki.js';
 import { lookupGerman } from './dictionary/lookup.js';
-import type { Db } from './dictionary/store.js';
+import { linkTatoebaExamples, type Db } from './dictionary/store.js';
 import { search } from './search.js';
 import { getCard } from './cards.js';
 import { homeCounts, loadStudyData, queueFor, recordReview } from './study.js';
@@ -132,6 +132,43 @@ describe.skipIf(!url)('collection (database)', () => {
 			await setDeckStatus(db, userId, m.id, 'studying');
 			const [c] = await db.select().from(table.card).where(eq(table.card.meaningId, m.id));
 			expect(c.queuedAt).not.toBeNull();
+		});
+	});
+
+	describe('example sources', () => {
+		it('copies the Tatoeba sentence id with a Tatoeba example, and backfills it', async () => {
+			// A word-bank sense with no dictionary example, so it gets Tatoeba sentences.
+			const [pick] = await db
+				.select({ dictWordId: table.dictSense.dictWordId, senseId: table.dictSense.id })
+				.from(table.dictSense)
+				.innerJoin(table.dictWord, eq(table.dictWord.id, table.dictSense.dictWordId))
+				.where(
+					and(
+						sql`${table.dictWord.frequencyRank} is not null`,
+						sql`not exists (select 1 from dict_example x where x.dict_sense_id = ${table.dictSense.id})`,
+						sql`exists (select 1 from dict_example x where x.dict_word_id = ${table.dictSense.dictWordId} and x.source = 'tatoeba')`
+					)
+				)
+				.limit(1);
+			expect(pick, 'word bank is loaded').toBeDefined();
+			const wordId = await addFromDictionary(db, userId, pick.dictWordId, [
+				{ dictSenseId: pick.senseId, status: 'not_in_deck' }
+			]);
+			const examples = (await getWordPage(db, userId, wordId)).meanings.flatMap((m) => m.examples);
+			const tatoeba = examples.filter((e) => e.source === 'tatoeba');
+			expect(tatoeba.length).toBeGreaterThan(0);
+			for (const e of tatoeba) expect(e.tatoebaId).toBeGreaterThan(0);
+
+			const ids = tatoeba.map((e) => e.id);
+			await db.update(table.example).set({ tatoebaId: null }).where(inArray(table.example.id, ids));
+			expect(await linkTatoebaExamples(db)).toBeGreaterThanOrEqual(ids.length);
+			const after = await db
+				.select({ id: table.example.id, tatoebaId: table.example.tatoebaId })
+				.from(table.example)
+				.where(inArray(table.example.id, ids));
+			expect(Object.fromEntries(after.map((e) => [e.id, e.tatoebaId]))).toEqual(
+				Object.fromEntries(tatoeba.map((e) => [e.id, e.tatoebaId]))
+			);
 		});
 	});
 

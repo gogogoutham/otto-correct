@@ -5,6 +5,7 @@
 import type { Db } from './dictionary/store.js';
 import { getWordPage, wordIdOfMeaning } from './collection.js';
 import { groupsOfMeanings, type GroupKind } from './groups.js';
+import type { ExampleView } from '#lib/sources.js';
 import { buildCardBack, cleanGloss, type CardBack } from '#lib/card-back.js';
 import { posLabel, type Grammar, type PartOfSpeech } from '#lib/grammar.js';
 
@@ -39,7 +40,7 @@ export interface CardView {
 	glosses: string[];
 	contextLabel: string | null;
 	back: CardBack;
-	examples: { german: string; english: string | null; source: string }[];
+	examples: ExampleView[];
 	others: OtherMeaning[];
 	homographs: Homograph[];
 	/** Groups this meaning is in: "other ways to say 'to (a place)'". */
@@ -69,7 +70,12 @@ export async function getCard(db: Db, userId: string, meaningId: number): Promis
 		glosses: m.glosses.map(cleanGloss),
 		contextLabel: m.contextLabel,
 		back: buildCardBack(word, m.grammar as Grammar),
-		examples: m.examples.map((e) => ({ german: e.german, english: e.english, source: e.source })),
+		examples: m.examples.map((e) => ({
+			german: e.german,
+			english: e.english,
+			source: e.source,
+			tatoebaId: e.tatoebaId
+		})),
 		others: [
 			...page.meanings
 				.filter((x) => x.id !== meaningId)

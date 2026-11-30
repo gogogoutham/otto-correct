@@ -61,7 +61,7 @@ const MAX_LEMMAS_PER_FORM = 4;
 
 export interface WordBankEntry extends ParsedEntry {
 	frequencyRank: number;
-	tatoeba: { german: string; english: string }[];
+	tatoeba: { id: number; german: string; english: string }[];
 }
 
 async function* lines(path: string): AsyncGenerator<string> {
@@ -228,7 +228,10 @@ async function attachTatoeba(entries: WordBankEntry[]) {
 	}
 
 	// Prefer short, plain sentences: 4–10 words, scored by length.
-	const candidates = new Map<WordBankEntry, { german: string; english: string; score: number }[]>();
+	const candidates = new Map<
+		WordBankEntry,
+		{ id: number; german: string; english: string; score: number }[]
+	>();
 	for await (const line of bz2Lines(join(IN, 'deu_sentences.tsv.bz2'))) {
 		const [id, , text] = line.split('\t');
 		const en = english.get(links.get(Number(id)) ?? -1);
@@ -239,7 +242,7 @@ async function attachTatoeba(entries: WordBankEntry[]) {
 		for (const token of new Set(tokens.map(lower))) {
 			for (const e of byForm.get(token) ?? []) {
 				const list = candidates.get(e) ?? [];
-				if (list.length < 40) list.push({ german: text, english: en, score });
+				if (list.length < 40) list.push({ id: Number(id), german: text, english: en, score });
 				candidates.set(e, list);
 			}
 		}
@@ -248,7 +251,7 @@ async function attachTatoeba(entries: WordBankEntry[]) {
 		e.tatoeba = (candidates.get(e) ?? [])
 			.sort((a, b) => a.score - b.score)
 			.slice(0, TATOEBA_EXAMPLES_PER_WORD)
-			.map(({ german, english }) => ({ german, english }));
+			.map(({ id, german, english }) => ({ id, german, english }));
 	}
 }
 

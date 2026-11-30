@@ -233,6 +233,7 @@ export async function addFromDictionary(
 						german: e.german,
 						english: e.english,
 						source: e.source,
+						tatoebaId: e.tatoebaId,
 						position
 					}))
 				);
