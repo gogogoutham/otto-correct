@@ -16,9 +16,16 @@
 
 {#if data.user}
 	<header class="border-b border-stone-200 print:hidden">
-		<nav class="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+		<nav
+			class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2.5 gap-y-2 px-4 py-3 sm:gap-x-3"
+		>
 			<a href={resolve('/')} class="font-semibold">Otto</a>
-			<form method="GET" action={resolve('/search')} class="min-w-0 flex-1" role="search">
+			<form
+				method="GET"
+				action={resolve('/search')}
+				class="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1"
+				role="search"
+			>
 				<input
 					name="q"
 					type="search"
@@ -32,6 +39,9 @@
 					class="w-full rounded-lg border border-stone-300 px-3 py-1.5"
 				/>
 			</form>
+			<a href={resolve('/collection')} class="text-sm text-stone-600 hover:text-stone-900">
+				Collection
+			</a>
 			<a href={resolve('/review')} class="text-sm text-stone-600 hover:text-stone-900">Review</a>
 			<a href={resolve('/groups')} class="text-sm text-stone-600 hover:text-stone-900">Groups</a>
 			<a
@@ -43,7 +53,7 @@
 			<a href={resolve('/settings')} class="text-sm text-stone-600 hover:text-stone-900">
 				Settings
 			</a>
-			<form method="POST" action="/logout">
+			<form method="POST" action="/logout" class="ml-auto sm:ml-0">
 				<button class="text-sm text-stone-600 hover:text-stone-900">Log out</button>
 			</form>
 		</nav>

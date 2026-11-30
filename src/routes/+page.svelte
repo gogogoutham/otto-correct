@@ -66,6 +66,11 @@
 	</div>
 
 	<p class="mt-6 text-sm text-stone-500">
-		{c.studying} studying · {c.known} known · {c.reviewedToday} reviewed today
+		<a href={resolve('/collection?status=studying')} class="hover:underline">
+			{c.studying} studying
+		</a>
+		·
+		<a href={resolve('/collection?status=known')} class="hover:underline">{c.known} known</a>
+		· {c.reviewedToday} reviewed today
 	</p>
 </main>
