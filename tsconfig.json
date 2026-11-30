@@ -10,6 +10,8 @@
 		"prettier.config.js",
 		"eslint.config.js",
 		"drizzle.config.ts",
-		"scripts"
+		"scripts",
+		"e2e",
+		"playwright.config.ts"
 	]
 }
