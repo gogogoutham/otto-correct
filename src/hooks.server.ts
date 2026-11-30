@@ -3,7 +3,8 @@ import type { Handle } from '@sveltejs/kit/hooks';
 import { SESSION_COOKIE } from '#lib/server/session-token.js';
 import { clearSessionCookie, setSessionCookie, validateSessionToken } from '#lib/server/auth.js';
 
-const PUBLIC_PATHS = ['/login'];
+// The attribution page is public: the data licences ask for credit wherever it is shown.
+const PUBLIC_PATHS = ['/login', '/about'];
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const token = event.cookies.get(SESSION_COOKIE);

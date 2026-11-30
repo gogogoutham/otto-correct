@@ -165,7 +165,9 @@ export const dictExample = pgTable(
 		dictSenseId: integer('dict_sense_id').references(() => dictSense.id, { onDelete: 'cascade' }),
 		german: text('german').notNull(),
 		english: text('english'),
-		source: exampleSource('source').notNull()
+		source: exampleSource('source').notNull(),
+		/** Sentence id on tatoeba.org, for Tatoeba examples. */
+		tatoebaId: integer('tatoeba_id')
 	},
 	(t) => [
 		index('dict_example_word_idx').on(t.dictWordId),
@@ -286,6 +288,8 @@ export const example = pgTable(
 		german: text('german').notNull(),
 		english: text('english'),
 		source: exampleSource('source').notNull(),
+		/** Sentence id on tatoeba.org, for Tatoeba examples. */
+		tatoebaId: integer('tatoeba_id'),
 		position: smallint('position').notNull().default(0)
 	},
 	(t) => [index('example_meaning_idx').on(t.meaningId)]

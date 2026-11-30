@@ -15,7 +15,7 @@ export type Db = PgDatabase<PgQueryResultHKT, typeof table, any>;
 
 export interface StoredEntry extends ParsedEntry {
 	frequencyRank?: number | null;
-	tatoeba?: { german: string; english: string }[];
+	tatoeba?: { id?: number; german: string; english: string }[];
 }
 
 const chunk = <T>(items: T[], size: number): T[][] =>
@@ -117,7 +117,8 @@ export async function storeEntries(
 					dictSenseId: null,
 					german: x.german,
 					english: x.english,
-					source: 'tatoeba' as const
+					source: 'tatoeba' as const,
+					tatoebaId: x.id ?? null
 				}))
 			]);
 			for (const rows of chunk(exampleRows, 3000)) await tx.insert(table.dictExample).values(rows);
@@ -125,6 +126,20 @@ export async function storeEntries(
 		options.onProgress?.(ids.length);
 	}
 	return ids;
+}
+
+/**
+ * Gives Tatoeba examples already copied into a collection the sentence id of the
+ * matching word-bank example, for collections built before ids were kept.
+ */
+export async function linkTatoebaExamples(db: Db): Promise<number> {
+	const rows = await db.execute(sql`
+		update ${table.example} e set tatoeba_id = d.tatoeba_id
+		from ${table.dictExample} d
+		where e.source = 'tatoeba' and e.tatoeba_id is null
+		  and d.source = 'tatoeba' and d.tatoeba_id is not null and d.german = e.german
+		returning e.id`);
+	return (rows as unknown[]).length;
 }
 
 export async function getMeta(db: Db, key: string): Promise<string | null> {

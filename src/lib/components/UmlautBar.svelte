@@ -34,7 +34,7 @@
 
 {#if target}
 	<div
-		class="fixed inset-x-0 bottom-0 z-20 flex justify-center gap-2 border-t border-stone-200 bg-white/95 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg"
+		class="fixed inset-x-0 bottom-0 z-20 flex justify-center gap-2 border-t border-stone-200 bg-white/95 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg print:hidden"
 		role="toolbar"
 		aria-label="German characters"
 	>
