@@ -16,7 +16,8 @@
 		total,
 		action,
 		tags = [],
-		id = 'bulk'
+		id = 'bulk',
+		allLabel = 'Select all on this page'
 	}: {
 		selection: RowSelection;
 		/** The rows shown now. */
@@ -27,6 +28,8 @@
 		/** Existing tags, for autocomplete. */
 		tags?: string[];
 		id?: string;
+		/** The select-all checkbox's label, for lists that aren't paged. */
+		allLabel?: string;
 	} = $props();
 
 	let chosen = $state<BulkAction>('known');
@@ -70,7 +73,7 @@
 				indeterminate={onPage === 'some'}
 				onchange={(e) => selection.setPage(pageIds, e.currentTarget.checked)}
 			/>
-			Select all on this page
+			{allLabel}
 		</label>
 		{#if selection.allMatching}
 			<span>All {total} selected.</span>

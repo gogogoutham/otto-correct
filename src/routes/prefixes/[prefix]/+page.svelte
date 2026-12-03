@@ -1,10 +1,18 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { RowSelection } from '#lib/selection.svelte.js';
+	import BulkActions from '#lib/components/BulkActions.svelte';
+	import SelectRow from '#lib/components/SelectRow.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const p = $derived(data.prefix);
+	const selection = new RowSelection();
+	/** The verbs under the prefix's meanings; "other verbs" aren't selectable. */
+	const meaningIds = $derived([
+		...new Set(p.meanings.flatMap((g) => g.members.map((m) => m.meaningId)))
+	]);
 	const wordHref = (id: number) => resolve('/words/[id]', { id: String(id) });
 </script>
 
@@ -12,13 +20,21 @@
 	<title>{p.prefix}- · Otto</title>
 </svelte:head>
 
-<main class="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6">
+<main class="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 pb-24">
 	<a href={resolve('/prefixes')} class="text-sm text-blue-700 hover:underline">← Verb prefixes</a>
 	<header class="flex flex-col gap-1">
 		<h1 class="text-2xl font-semibold">{p.prefix}-</h1>
 		<p class="text-stone-600">{p.type === 'either' ? 'separable or inseparable' : p.type}</p>
 		{#if p.note}<p class="text-stone-700">{p.note}</p>{/if}
 	</header>
+
+	<BulkActions
+		{selection}
+		pageIds={meaningIds}
+		total={meaningIds.length}
+		action="?/bulk"
+		allLabel="Select all verbs below"
+	/>
 
 	{#each p.meanings as g (g.id)}
 		<section class="flex flex-col gap-2">
@@ -30,17 +46,22 @@
 			</h2>
 			<ul class="flex flex-col gap-1 text-sm">
 				{#each g.members as m (m.id)}
-					<li class={m.deckStatus === 'not_in_deck' ? 'text-stone-400' : ''}>
-						<a href={wordHref(m.wordId)} class="font-medium hover:underline">{m.display}</a>
-						{#if m.prefixType}<span class="text-xs"> ({m.prefixType})</span>{/if}
-						— {m.glosses.join('; ')}
-						{#if m.deckStatus === 'not_in_deck'}
-							<form method="POST" action="?/addToDeck" use:enhance class="inline">
-								<input type="hidden" name="meaningId" value={m.meaningId} />
-								<button class="text-xs text-blue-700 hover:underline">add to deck</button>
-							</form>
-						{:else if m.deckStatus === 'known'}<span class="text-xs text-green-700">known</span>
-						{/if}
+					<li
+						class="flex items-start gap-2 {m.deckStatus === 'not_in_deck' ? 'text-stone-400' : ''}"
+					>
+						<SelectRow {selection} id={m.meaningId} form="bulk" label={m.display} />
+						<span>
+							<a href={wordHref(m.wordId)} class="font-medium hover:underline">{m.display}</a>
+							{#if m.prefixType}<span class="text-xs"> ({m.prefixType})</span>{/if}
+							— {m.glosses.join('; ')}
+							{#if m.deckStatus === 'not_in_deck'}
+								<form method="POST" action="?/addToDeck" use:enhance class="inline">
+									<input type="hidden" name="meaningId" value={m.meaningId} />
+									<button class="text-xs text-blue-700 hover:underline">add to deck</button>
+								</form>
+							{:else if m.deckStatus === 'known'}<span class="text-xs text-green-700">known</span>
+							{/if}
+						</span>
 					</li>
 				{:else}
 					<li class="text-stone-400">No verbs yet.</li>

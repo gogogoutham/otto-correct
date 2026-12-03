@@ -12,6 +12,7 @@ import {
 	setDeckStatusMany
 } from './collection.js';
 import { text } from './forms.js';
+import { getGroup, type GroupView } from './groups.js';
 import type { Db } from './dictionary/store.js';
 import { BULK_ACTIONS, type BulkAction } from '#lib/bulk.js';
 
@@ -90,4 +91,33 @@ export async function runBulkAction(
 	const ids = req.selection === 'all' ? await allMatching() : req.selection;
 	const changed = await applyBulk(db, userId, req.action, ids, req.tags);
 	return { bulk: { message: bulkSummary(req.action, changed, req.tags), error: false } };
+}
+
+/**
+ * `runBulkAction` for the members of some groups (a group page, or the meanings of a
+ * prefix page). "All" means every member, and the message names any group the action
+ * gave a card, e.g. "2 meanings marked known. to know now has a card."
+ */
+export async function runGroupBulkAction(
+	db: Db,
+	userId: string,
+	form: FormData,
+	groups: () => Promise<GroupView[]>
+) {
+	const before = await groups();
+	const waiting = new Set(before.filter((g) => !g.qualifiedAt).map((g) => g.id));
+	const result = await runBulkAction(db, userId, form, () =>
+		Promise.resolve(before.flatMap((g) => g.members.map((m) => m.meaningId)))
+	);
+	if (!('bulk' in result) || result.bulk.error || !waiting.size) return result;
+	const after = await Promise.all([...waiting].map((id) => getGroup(db, userId, id)));
+	const carded = after.filter((g) => g.qualifiedAt).map((g) => g.title);
+	if (!carded.length) return result;
+	const names = carded.join(', ');
+	return {
+		bulk: {
+			message: `${result.bulk.message} ${names} now ${carded.length === 1 ? 'has a card' : 'have cards'}.`,
+			error: false
+		}
+	};
 }
