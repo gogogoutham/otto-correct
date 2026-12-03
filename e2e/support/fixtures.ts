@@ -31,10 +31,17 @@ export interface Seed {
 	 */
 	add(
 		word: { headword: string; pos: PartOfSpeech; plural?: string; gender?: 'm' | 'f' | 'n' },
-		options?: { senses?: number[]; tags?: string[]; status?: 'studying' | 'known' }
+		options?: {
+			/** Sense positions to add, or 'all'. Default: the first sense. */
+			senses?: number[] | 'all';
+			tags?: string[];
+			status?: 'studying' | 'known' | 'not_in_deck';
+		}
 	): Promise<number[]>;
 	/** Cards of this account, oldest queued first. */
 	cards(): Promise<{ id: number; meaningId: number | null; groupId: number | null }[]>;
+	/** Flags or unflags the card of a meaning. */
+	flag(meaningId: number): Promise<void>;
 	/** Logs a review that happened `daysAgo` days ago (at the same time of day). */
 	review(cardId: number, daysAgo: number, sessionType?: 'new' | 'review' | 'cram'): Promise<void>;
 }
@@ -97,9 +104,9 @@ export const test = base.extend<Fixtures, { db: Db }>({
 					.from(table.dictSense)
 					.where(eq(table.dictSense.dictWordId, dw.id))
 					.orderBy(asc(table.dictSense.position));
-				const picked = options.senses
-					? senses.filter((s) => options.senses!.includes(s.position))
-					: senses.slice(0, 1);
+				const wanted = options.senses ?? [0];
+				const picked =
+					wanted === 'all' ? senses : senses.filter((s) => wanted.includes(s.position));
 				await addFromDictionary(
 					db,
 					user.id,
@@ -126,6 +133,13 @@ export const test = base.extend<Fixtures, { db: Db }>({
 					.from(table.card)
 					.where(eq(table.card.userId, user.id))
 					.orderBy(asc(table.card.queuedAt), asc(table.card.id));
+			},
+
+			async flag(meaningId) {
+				await db
+					.update(table.card)
+					.set({ flagged: true })
+					.where(eq(table.card.meaningId, meaningId));
 			},
 
 			async review(cardId, daysAgo, sessionType = 'new') {
