@@ -259,7 +259,10 @@
 									use:enhance
 								>
 									<input type="hidden" name="exampleId" value={ex.id} />
-									<button class="text-stone-400 hover:text-red-700" aria-label="Delete example">
+									<button
+										class="px-1.5 py-1 text-stone-500 hover:text-red-700"
+										aria-label="Delete example"
+									>
 										✕
 									</button>
 								</form>
@@ -268,7 +271,7 @@
 					</ul>
 				{/if}
 
-				<p class="text-xs text-stone-400">
+				<p class="text-xs text-stone-500">
 					Added {day(m.addedAt)}{#if m.lastReviewedAt}
 						· last reviewed {day(m.lastReviewedAt)}{/if}
 				</p>
@@ -293,7 +296,7 @@
 							<input type="hidden" name="meaningId" value={m.id} />
 							<label class="flex flex-col gap-1">
 								<span class="text-stone-600">
-									Translations <span class="text-stone-400">
+									Translations <span class="text-stone-500">
 										(one per line)
 									</span>{#if m.manualFields.includes('glosses')}<span
 											class="ml-1 text-xs text-amber-700"

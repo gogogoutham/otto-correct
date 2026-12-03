@@ -52,28 +52,30 @@
 						{g.kind === 'contrast' ? 'contrast group' : g.kind.replace('_', ' ')}
 					</span>
 				</h2>
-				<table class="w-full text-left text-sm">
-					<tbody>
-						{#each g.members as m (m.id)}
-							<tr
-								class="border-t border-stone-100 align-top {m.deckStatus === 'not_in_deck'
-									? 'text-stone-400'
-									: ''}"
-							>
-								<td class="py-1 pr-3 font-medium">
-									<a
-										href={resolve('/words/[id]', { id: String(m.wordId) })}
-										class="hover:underline"
-									>
-										{m.display}
-									</a>
-								</td>
-								<td class="py-1 pr-3">{m.rule ?? m.glosses.join('; ')}</td>
-								<td class="py-1 italic">{m.example ?? ''}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
+				<div class="overflow-x-auto">
+					<table class="w-full text-left text-sm">
+						<tbody>
+							{#each g.members as m (m.id)}
+								<tr
+									class="border-t border-stone-100 align-top {m.deckStatus === 'not_in_deck'
+										? 'text-stone-500'
+										: ''}"
+								>
+									<td class="py-1 pr-3 font-medium">
+										<a
+											href={resolve('/words/[id]', { id: String(m.wordId) })}
+											class="hover:underline"
+										>
+											{m.display}
+										</a>
+									</td>
+									<td class="py-1 pr-3">{m.rule ?? m.glosses.join('; ')}</td>
+									<td class="py-1 italic">{m.example ?? ''}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
 			</section>
 		{/each}
 

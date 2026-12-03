@@ -28,7 +28,7 @@
 			</a>
 		{:else}
 			<div
-				class="flex items-center justify-between gap-3 rounded-xl border border-stone-100 p-3 text-stone-400"
+				class="flex items-center justify-between gap-3 rounded-xl border border-stone-100 p-3 text-stone-500"
 			>
 				<span>
 					<span class="font-medium">{c.label}</span>

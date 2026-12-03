@@ -46,7 +46,7 @@
 		{:else}
 			<label class="flex flex-col gap-1">
 				<span class="text-sm text-stone-600">
-					{f.label}{#if f.kind.type === 'list'}<span class="text-stone-400">
+					{f.label}{#if f.kind.type === 'list'}<span class="text-stone-500">
 							(comma separated)
 						</span>{/if}{#if edited}<span class="ml-1 text-xs text-amber-700">edited</span>{/if}
 				</span>

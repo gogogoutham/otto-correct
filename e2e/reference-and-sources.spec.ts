@@ -8,7 +8,6 @@ const noSidewaysScroll = (page: Page) =>
 test('reference tables: index, every page, and no sideways page scroll', async ({ page, user }) => {
 	void user;
 	await page.goto('/');
-	// The footer link is there on every viewport (the header link only from sm up).
 	await page.getByRole('contentinfo').getByRole('link', { name: 'Reference tables' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Reference' })).toBeVisible();
 
