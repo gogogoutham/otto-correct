@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { db } from '#lib/server/db/index.js';
 import { cardActions } from '#lib/server/card-actions.js';
+import { runGroupBulkAction } from '#lib/server/bulk.js';
 import { guard, idParam, int, text, userId } from '#lib/server/forms.js';
 import {
 	addMember,
@@ -43,6 +44,14 @@ const gid = (params: { id: string }) => idParam(params.id, 'Group');
 
 export const actions: Actions = {
 	addToDeck: cardActions.addToDeck,
+
+	bulk: async ({ request, locals, params }) => {
+		const uid = userId(locals);
+		const id = gid(params);
+		return runGroupBulkAction(db, uid, await request.formData(), async () => [
+			await guard(() => getGroup(db, uid, id))
+		]);
+	},
 
 	update: async ({ request, locals, params }) => {
 		const form = await request.formData();

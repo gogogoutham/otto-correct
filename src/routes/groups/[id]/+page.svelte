@@ -3,10 +3,14 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { actionUrl } from '#lib/url.js';
+	import { RowSelection } from '#lib/selection.svelte.js';
+	import BulkActions from '#lib/components/BulkActions.svelte';
+	import SelectRow from '#lib/components/SelectRow.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	let editing = $state(false);
+	const selection = new RowSelection();
 
 	const g = $derived(data.group);
 	const act = (name: string) => actionUrl(page.url.search, name);
@@ -23,6 +27,7 @@
 		prefix_meaning: 'Prefix meaning',
 		verb_family: 'Verb family'
 	};
+	const memberIds = $derived(g.members.map((m) => m.meaningId));
 	const related = $derived(new Set(g.related.map((r) => r.id)));
 	const inputClass = 'rounded-lg border border-stone-300 px-2 py-1 text-sm';
 </script>
@@ -64,10 +69,19 @@
 		<p class="rounded-lg bg-red-50 px-4 py-2 text-red-900" role="alert">{form.message}</p>
 	{/if}
 
+	<BulkActions
+		{selection}
+		pageIds={memberIds}
+		total={memberIds.length}
+		action={act('bulk')}
+		allLabel="Select all"
+	/>
+
 	<div class="overflow-x-auto">
 		<table class="w-full text-left text-sm">
 			<thead class="text-stone-500">
 				<tr>
+					<th class="w-6 py-1 pr-2 font-normal"><span class="sr-only">Select</span></th>
 					<th class="py-1 pr-3 font-normal">German</th>
 					<th class="py-1 pr-3 font-normal">{g.kind === 'contrast' ? 'When' : 'Meaning'}</th>
 					<th class="py-1 font-normal">Example</th>
@@ -77,6 +91,9 @@
 				{#each g.members as m, i (m.id)}
 					{@const unseen = m.deckStatus === 'not_in_deck'}
 					<tr class="border-t border-stone-100 align-top {unseen ? 'text-stone-400' : ''}">
+						<td class="py-2 pr-2">
+							<SelectRow {selection} id={m.meaningId} form="bulk" label={m.display} />
+						</td>
 						<td class="py-2 pr-3">
 							<a href={wordHref(m.wordId)} class="font-medium hover:underline">{m.display}</a>
 							{#if m.prefixType}<span class="block text-xs">{m.prefixType}</span>{/if}
@@ -167,7 +184,7 @@
 						</td>
 					</tr>
 				{:else}
-					<tr><td colspan="3" class="py-2 text-stone-400">No members yet.</td></tr>
+					<tr><td colspan="4" class="py-2 text-stone-400">No members yet.</td></tr>
 				{/each}
 			</tbody>
 		</table>
