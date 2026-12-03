@@ -55,7 +55,7 @@
 
 		<label class="flex flex-col gap-1">
 			<span class="text-sm text-stone-600">
-				Translation <span class="text-stone-400">(separate several with ;)</span>
+				Translation <span class="text-stone-500">(separate several with ;)</span>
 			</span>
 			<input name="gloss" required class={inputClass} />
 		</label>

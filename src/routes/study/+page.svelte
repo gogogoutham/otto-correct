@@ -103,38 +103,43 @@
 			<GroupCard group={data.group} {flipped} returnTo={here} />
 		{/if}
 
-		{#if !flipped}
-			<button
-				class="rounded-lg bg-stone-900 px-4 py-3 font-medium text-white"
-				onclick={() => (flipped = true)}
-			>
-				Flip
-			</button>
-		{:else}
-			<form
-				method="POST"
-				action={actionUrl(page.url.search, 'reviewed')}
-				use:enhance={() => {
-					busy = true;
-					return async ({ update }) => {
-						await update();
-						busy = false;
-					};
-				}}
-			>
-				<input type="hidden" name="cardId" value={data.cardId} />
-				<input type="hidden" name="direction" value={s.direction} />
-				<input type="hidden" name="sessionType" value={s.selection.type} />
+		<!-- Stays at the bottom of the screen while a long card back scrolls, in thumb reach. -->
+		<div
+			class="sticky bottom-0 z-10 -mx-4 bg-white/95 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+		>
+			{#if !flipped}
 				<button
-					disabled={busy}
-					class="w-full rounded-lg bg-stone-900 px-4 py-3 font-medium text-white disabled:opacity-50"
+					class="min-h-12 w-full rounded-lg bg-stone-900 px-4 py-3 font-medium text-white"
+					onclick={() => (flipped = true)}
 				>
-					Reviewed · next
+					Flip
 				</button>
-			</form>
-		{/if}
+			{:else}
+				<form
+					method="POST"
+					action={actionUrl(page.url.search, 'reviewed')}
+					use:enhance={() => {
+						busy = true;
+						return async ({ update }) => {
+							await update();
+							busy = false;
+						};
+					}}
+				>
+					<input type="hidden" name="cardId" value={data.cardId} />
+					<input type="hidden" name="direction" value={s.direction} />
+					<input type="hidden" name="sessionType" value={s.selection.type} />
+					<button
+						disabled={busy}
+						class="min-h-12 w-full rounded-lg bg-stone-900 px-4 py-3 font-medium text-white disabled:opacity-50"
+					>
+						Reviewed · next
+					</button>
+				</form>
+			{/if}
+		</div>
 
-		<div class="flex flex-wrap items-center gap-4 text-sm">
+		<div class="-my-2 flex flex-wrap items-center gap-x-4 text-sm">
 			<form method="POST" action={actionUrl(page.url.search, 'flag')} use:enhance>
 				{#if data.card}
 					<input type="hidden" name="meaningId" value={data.card.meaningId} />
@@ -142,20 +147,22 @@
 					<input type="hidden" name="cardId" value={data.cardId} />
 				{/if}
 				<input type="hidden" name="flagged" value={String(!data.flagged)} />
-				<button class="text-blue-700 hover:underline">
+				<button class="inline-flex min-h-11 items-center text-blue-700 hover:underline">
 					{data.flagged ? '⚑ Unflag' : '⚐ Flag'}
 				</button>
 			</form>
 			{#if data.card}
 				<form method="POST" action={actionUrl(page.url.search, 'known')} use:enhance>
 					<input type="hidden" name="meaningId" value={data.card.meaningId} />
-					<button class="text-blue-700 hover:underline">Mark known</button>
+					<button class="inline-flex min-h-11 items-center text-blue-700 hover:underline">
+						Mark known
+					</button>
 				</form>
 				<a
 					href={resolve(`/words/[id]?return=${encodeURIComponent(here)}`, {
 						id: String(data.card.wordId)
 					})}
-					class="text-blue-700 hover:underline"
+					class="inline-flex min-h-11 items-center text-blue-700 hover:underline"
 				>
 					Edit word or meaning
 				</a>
@@ -164,12 +171,17 @@
 					href={resolve(`/groups/[id]?return=${encodeURIComponent(here)}`, {
 						id: String(data.group.id)
 					})}
-					class="text-blue-700 hover:underline"
+					class="inline-flex min-h-11 items-center text-blue-700 hover:underline"
 				>
 					Edit group
 				</a>
 			{/if}
-			<a href={resolve('/')} class="ml-auto text-stone-500 hover:underline">Pause</a>
+			<a
+				href={resolve('/')}
+				class="ml-auto inline-flex min-h-11 items-center text-stone-600 hover:underline"
+			>
+				Pause
+			</a>
 		</div>
 	{:else}
 		<section class="flex flex-col gap-2 rounded-xl border border-stone-200 p-5 text-center">

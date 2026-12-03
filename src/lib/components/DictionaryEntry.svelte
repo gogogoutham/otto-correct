@@ -59,9 +59,9 @@
 			{#each hit.senses as sense, i (sense.id)}
 				{@const extra = meaningUsage(sense.details).join(' · ')}
 				<li class="flex flex-col gap-2 py-2 sm:flex-row sm:items-start sm:justify-between">
-					<div class="min-w-0 {sense.inCollection ? 'text-stone-400' : ''}">
+					<div class="min-w-0 {sense.inCollection ? 'text-stone-500' : ''}">
 						<p>
-							<span class="mr-1 text-sm text-stone-400">{i + 1}.</span>{sense.glosses.join('; ')}
+							<span class="mr-1 text-sm text-stone-500">{i + 1}.</span>{sense.glosses.join('; ')}
 							{#if extra}<span class="ml-1 text-sm text-stone-500">({extra})</span>{/if}
 						</p>
 						{#if sense.example}
@@ -72,7 +72,7 @@
 						{/if}
 					</div>
 					{#if sense.inCollection}
-						<span class="shrink-0 text-sm text-stone-400">✓ added</span>
+						<span class="shrink-0 text-sm text-stone-500">✓ added</span>
 					{:else}
 						<fieldset
 							class="flex shrink-0 overflow-hidden rounded-lg border border-stone-300 text-sm"

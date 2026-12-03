@@ -41,7 +41,7 @@
 				{card.posLabel}{#if card.contextLabel}&ensp;·&ensp;{card.contextLabel}{/if}
 			</p>
 			{#if back.recall.length}
-				<p class="text-xs text-stone-400">Recall: {back.recall.join(', ')}</p>
+				<p class="text-xs text-stone-500">Recall: {back.recall.join(', ')}</p>
 			{/if}
 		{:else}
 			<p class="text-2xl font-medium">{headword}</p>
@@ -70,7 +70,7 @@
 			</div>
 
 			{#if back.lines.length || back.usage.length}
-				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+				<dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 break-words">
 					{#each back.lines as line (line.label)}
 						<dt class="text-sm text-stone-500">{line.label}</dt>
 						<dd>{line.value}</dd>
@@ -83,17 +83,19 @@
 			{/if}
 
 			{#if back.table}
-				<table class="w-fit text-sm">
-					<caption class="text-left text-stone-500">{back.table.caption}</caption>
-					<tbody>
-						{#each back.table.rows as [person, form] (person)}
-							<tr>
-								<td class="pr-4 text-stone-500">{person}</td>
-								<td>{form}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
+				<div class="overflow-x-auto">
+					<table class="w-fit text-sm">
+						<caption class="text-left text-stone-500">{back.table.caption}</caption>
+						<tbody>
+							{#each back.table.rows as [person, form] (person)}
+								<tr>
+									<td class="pr-4 text-stone-500">{person}</td>
+									<td>{form}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
 			{/if}
 
 			{#if card.examples.length}
@@ -121,7 +123,7 @@
 							</li>
 						{/each}
 						{#each unseen as o (`${o.meaningId}-${o.senseId}`)}
-							<li class="flex flex-wrap items-baseline gap-x-2 text-stone-400">
+							<li class="flex flex-wrap items-baseline gap-x-2 text-stone-500">
 								<span>{o.gloss}</span>
 								<span class="text-xs">not yet encountered</span>
 								<form
@@ -151,7 +153,7 @@
 							class="text-blue-700 hover:underline"
 						>
 							{h.title}{#if h.gloss}&nbsp;= {h.gloss}{/if}
-						</a>{#if !h.wordId}<span class="text-xs text-stone-400"> (not in your words)</span>{/if}
+						</a>{#if !h.wordId}<span class="text-xs text-stone-500"> (not in your words)</span>{/if}
 					{/each}
 				</p>
 			{/if}

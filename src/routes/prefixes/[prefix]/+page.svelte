@@ -47,7 +47,7 @@
 			<ul class="flex flex-col gap-1 text-sm">
 				{#each g.members as m (m.id)}
 					<li
-						class="flex items-start gap-2 {m.deckStatus === 'not_in_deck' ? 'text-stone-400' : ''}"
+						class="flex items-start gap-2 {m.deckStatus === 'not_in_deck' ? 'text-stone-500' : ''}"
 					>
 						<SelectRow {selection} id={m.meaningId} form="bulk" label={m.display} />
 						<span>
@@ -64,7 +64,7 @@
 						</span>
 					</li>
 				{:else}
-					<li class="text-stone-400">No verbs yet.</li>
+					<li class="text-stone-500">No verbs yet.</li>
 				{/each}
 			</ul>
 		</section>
@@ -78,7 +78,7 @@
 			</p>
 			<ul class="flex flex-col gap-1 text-sm">
 				{#each p.otherVerbs as v (v.wordId)}
-					<li class={v.deckStatus === 'not_in_deck' ? 'text-stone-400' : ''}>
+					<li class={v.deckStatus === 'not_in_deck' ? 'text-stone-500' : ''}>
 						<a href={wordHref(v.wordId)} class="font-medium hover:underline">{v.headword}</a>
 						{#if v.gloss}— {v.gloss}{/if}
 					</li>

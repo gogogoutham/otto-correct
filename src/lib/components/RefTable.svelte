@@ -53,7 +53,7 @@
 					{#each row.cells as cell, i (i)}
 						<td class="px-3 py-1.5 align-top whitespace-nowrap">
 							{#if cell === null}
-								<span class="text-stone-400" aria-label="no form">—</span>
+								<span class="text-stone-500" aria-label="no form">—</span>
 							{:else}
 								<span lang="de">{cell}</span>
 							{/if}

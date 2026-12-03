@@ -122,7 +122,7 @@
 					{/each}
 				</ul>
 			{:else}
-				<p class="text-sm text-stone-400">None yet.</p>
+				<p class="text-sm text-stone-500">None yet.</p>
 			{/if}
 		</section>
 	{/each}

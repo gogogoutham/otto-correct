@@ -30,7 +30,7 @@
 	<div class="flex flex-col items-center gap-1 py-4 text-center">
 		<p class="text-2xl font-medium">{group.title}</p>
 		<p class="text-sm text-stone-500">{KIND[group.kind]}</p>
-		<p class="text-xs text-stone-400">{PROMPT[group.kind]}</p>
+		<p class="text-xs text-stone-500">{PROMPT[group.kind]}</p>
 	</div>
 
 	{#if flipped}
@@ -43,7 +43,7 @@
 							{@const unseen = m.deckStatus === 'not_in_deck'}
 							<tr
 								class="border-t border-stone-100 align-top first:border-0 {unseen
-									? 'text-stone-400'
+									? 'text-stone-500'
 									: ''}"
 							>
 								<td class="py-1.5 pr-3">

@@ -1,6 +1,7 @@
 /** The collection list (#9) and bulk actions on it (#10). */
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/fixtures.js';
+import { mainNav } from './support/nav.js';
 
 /** Each row's checkbox is labelled "Select <headword>: <first gloss>". */
 const rows = (page: Page) => page.getByRole('checkbox', { name: /^Select [^:]+: / });
@@ -37,7 +38,7 @@ test('filters by status, tag, flag and part of speech, and sorts by last reviewe
 	await expect(summary(page)).toHaveText('2 meanings.');
 
 	// Default: studying and known, not the meaning that isn't in the deck.
-	await page.getByRole('navigation').getByRole('link', { name: 'Collection' }).click();
+	await (await mainNav(page)).getByRole('link', { name: 'Collection' }).click();
 	await expect(summary(page)).toHaveText('3 meanings.');
 	expect((await headwords(page)).sort()).toEqual(['doch', 'fahren', 'fahren']);
 

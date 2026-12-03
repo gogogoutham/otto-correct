@@ -90,7 +90,7 @@
 			<tbody>
 				{#each g.members as m, i (m.id)}
 					{@const unseen = m.deckStatus === 'not_in_deck'}
-					<tr class="border-t border-stone-100 align-top {unseen ? 'text-stone-400' : ''}">
+					<tr class="border-t border-stone-100 align-top {unseen ? 'text-stone-500' : ''}">
 						<td class="py-2 pr-2">
 							<SelectRow {selection} id={m.meaningId} form="bulk" label={m.display} />
 						</td>
@@ -127,10 +127,10 @@
 										class={inputClass}
 									/>
 								</form>
-								<span class="text-xs text-stone-400">{m.glosses.join('; ')}</span>
+								<span class="text-xs text-stone-500">{m.glosses.join('; ')}</span>
 							{:else}
 								{m.rule ?? m.glosses.join('; ')}
-								{#if m.rule}<span class="block text-xs text-stone-400">
+								{#if m.rule}<span class="block text-xs text-stone-500">
 										{m.glosses.join('; ')}
 									</span>{/if}
 							{/if}
@@ -157,7 +157,7 @@
 												name="dir"
 												value="up"
 												disabled={i === 0}
-												class="text-blue-700 disabled:text-stone-300"
+												class="px-1.5 py-1 text-blue-700 disabled:text-stone-300"
 												aria-label="Move up"
 											>
 												↑
@@ -166,7 +166,7 @@
 												name="dir"
 												value="down"
 												disabled={i === g.members.length - 1}
-												class="text-blue-700 disabled:text-stone-300"
+												class="px-1.5 py-1 text-blue-700 disabled:text-stone-300"
 												aria-label="Move down"
 											>
 												↓
@@ -184,7 +184,7 @@
 						</td>
 					</tr>
 				{:else}
-					<tr><td colspan="4" class="py-2 text-stone-400">No members yet.</td></tr>
+					<tr><td colspan="4" class="py-2 text-stone-500">No members yet.</td></tr>
 				{/each}
 			</tbody>
 		</table>

@@ -24,7 +24,7 @@ test('starter members start greyed out; two in the deck make a group card (Engli
 	// Every member is greyed out and offers "add to deck".
 	for (const word of ['nach', 'zu', 'in', 'an', 'auf']) {
 		await expect(member(word)).toContainText('not yet encountered');
-		await expect(member(word)).toHaveClass(/text-stone-400/);
+		await expect(member(word)).toHaveClass(/text-stone-500/);
 	}
 
 	await member('nach').getByRole('button', { name: 'add to deck' }).click();
