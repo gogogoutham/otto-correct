@@ -24,3 +24,6 @@ vite.config.ts.timestamp-*
 
 # Word bank build inputs (large downloads)
 /data/downloads
+e2e/.auth
+/test-results
+/playwright-report

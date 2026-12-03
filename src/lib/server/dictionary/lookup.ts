@@ -52,6 +52,8 @@ export async function fetchKaikki(
 	word: string,
 	fetchImpl: typeof fetch = fetch
 ): Promise<KaikkiEntry[]> {
+	// End-to-end tests run offline, so they never depend on kaikki.org.
+	if (process.env.DICTIONARY_OFFLINE) throw new SourceUnavailableError(new Error('Offline'));
 	let res: Response;
 	try {
 		res = await fetchImpl(`${KAIKKI_BASE}${kaikkiWordPath(word)}.jsonl`, {
