@@ -105,6 +105,64 @@ export async function setMeaningTags(db: Db, userId: string, meaningId: number, 
 		await db.insert(table.meaningTag).values(ids.map((tagId) => ({ meaningId, tagId })));
 }
 
+/** The subset of these meaning ids that belong to the user. */
+async function ownMeaningIds(db: Db, userId: string, meaningIds: number[]): Promise<number[]> {
+	const ids = [...new Set(meaningIds)];
+	if (!ids.length) return [];
+	const rows = await db
+		.select({ id: table.meaning.id })
+		.from(table.meaning)
+		.where(and(eq(table.meaning.userId, userId), inArray(table.meaning.id, ids)));
+	return rows.map((r) => r.id);
+}
+
+/** Adds tags to several meanings, creating new tags. Returns how many meanings gained a tag. */
+export async function addTagsToMeanings(
+	db: Db,
+	userId: string,
+	meaningIds: number[],
+	names: string[]
+): Promise<number> {
+	const ids = await ownMeaningIds(db, userId, meaningIds);
+	const tags = await tagIds(db, userId, names);
+	if (!ids.length || !tags.length) return 0;
+	const added = await db
+		.insert(table.meaningTag)
+		.values(ids.flatMap((meaningId) => tags.map((tagId) => ({ meaningId, tagId }))))
+		.onConflictDoNothing()
+		.returning({ meaningId: table.meaningTag.meaningId });
+	return new Set(added.map((r) => r.meaningId)).size;
+}
+
+/** Removes tags from several meanings. The tags themselves stay. Returns how many lost one. */
+export async function removeTagsFromMeanings(
+	db: Db,
+	userId: string,
+	meaningIds: number[],
+	names: string[]
+): Promise<number> {
+	const ids = await ownMeaningIds(db, userId, meaningIds);
+	if (!ids.length || !names.length) return 0;
+	const tags = await db
+		.select({ id: table.tag.id })
+		.from(table.tag)
+		.where(and(eq(table.tag.userId, userId), inArray(table.tag.name, names)));
+	if (!tags.length) return 0;
+	const removed = await db
+		.delete(table.meaningTag)
+		.where(
+			and(
+				inArray(table.meaningTag.meaningId, ids),
+				inArray(
+					table.meaningTag.tagId,
+					tags.map((t) => t.id)
+				)
+			)
+		)
+		.returning({ meaningId: table.meaningTag.meaningId });
+	return new Set(removed.map((r) => r.meaningId)).size;
+}
+
 export async function listTags(db: Db, userId: string): Promise<string[]> {
 	const rows = await db
 		.select({ name: table.tag.name })
@@ -490,25 +548,70 @@ export async function setDeckStatus(
 	meaningId: number,
 	status: DeckStatus
 ): Promise<void> {
-	const m = await ownMeaning(db, userId, meaningId);
-	if (m.deckStatus === status) return;
+	await ownMeaning(db, userId, meaningId);
+	await setDeckStatusMany(db, userId, [meaningId], status);
+}
+
+/**
+ * Changes the deck status of several meanings with the same rules as `setDeckStatus`
+ * (which is built on this), then refreshes group qualification once. Ids that aren't the
+ * user's, or already have the status, are skipped. Returns how many meanings changed.
+ */
+export async function setDeckStatusMany(
+	db: Db,
+	userId: string,
+	meaningIds: number[],
+	status: DeckStatus,
+	now = new Date()
+): Promise<number> {
+	const ids = [...new Set(meaningIds)];
+	if (!ids.length) return 0;
+	const changing = await db
+		.select({
+			id: table.meaning.id,
+			from: table.meaning.deckStatus,
+			cardId: table.card.id,
+			queuedAt: table.card.queuedAt
+		})
+		.from(table.meaning)
+		.leftJoin(table.card, eq(table.card.meaningId, table.meaning.id))
+		.where(
+			and(
+				eq(table.meaning.userId, userId),
+				inArray(table.meaning.id, ids),
+				ne(table.meaning.deckStatus, status)
+			)
+		);
+	if (!changing.length) return 0;
 	await db.transaction(async (tx) => {
 		await tx
 			.update(table.meaning)
 			.set({ deckStatus: status })
-			.where(eq(table.meaning.id, meaningId));
-		const [c] = await tx.select().from(table.card).where(eq(table.card.meaningId, meaningId));
-		if (!c) {
-			await tx.insert(table.card).values({
-				userId,
-				meaningId,
-				queuedAt: status === 'studying' ? new Date() : null
-			});
-		} else if (status === 'studying' && (m.deckStatus === 'known' || !c.queuedAt)) {
-			await tx.update(table.card).set({ queuedAt: new Date() }).where(eq(table.card.id, c.id));
-		}
+			.where(
+				inArray(
+					table.meaning.id,
+					changing.map((m) => m.id)
+				)
+			);
+		const missing = changing.filter((m) => m.cardId === null);
+		if (missing.length)
+			await tx.insert(table.card).values(
+				missing.map((m) => ({
+					userId,
+					meaningId: m.id,
+					queuedAt: status === 'studying' ? now : null
+				}))
+			);
+		// Back to studying from known (or never queued): join the end of the new-card queue.
+		const requeue = changing
+			.filter((m) => m.cardId !== null && status === 'studying')
+			.filter((m) => m.from === 'known' || !m.queuedAt)
+			.map((m) => m.cardId!);
+		if (requeue.length)
+			await tx.update(table.card).set({ queuedAt: now }).where(inArray(table.card.id, requeue));
 	});
-	await refreshGroups(db, userId);
+	await refreshGroups(db, userId, now);
+	return changing.length;
 }
 
 // ---------------------------------------------------------------------------
