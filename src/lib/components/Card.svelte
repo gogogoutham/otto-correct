@@ -3,6 +3,7 @@
 	meanings and homographs on the back link to their word page, which links back here.
 -->
 <script lang="ts">
+	import ExampleSource from '#lib/components/ExampleSource.svelte';
 	import { page } from '$app/state';
 	import { actionUrl } from '#lib/url.js';
 	import { enhance } from '$app/forms';
@@ -101,12 +102,7 @@
 						<li>
 							<span class="italic">{ex.german}</span>
 							{#if ex.english}<span class="text-stone-500">&ensp;{ex.english}</span>{/if}
-							{#if ex.source === 'ai'}<span
-									class="ml-1 rounded bg-violet-50 px-1 text-xs text-violet-700"
-									title="Drafted by AI"
-								>
-									AI
-								</span>{/if}
+							<ExampleSource example={ex} />
 						</li>
 					{/each}
 				</ul>

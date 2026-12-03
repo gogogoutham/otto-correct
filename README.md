@@ -54,4 +54,4 @@ Edit `src/lib/server/db/schema.ts`, then run `npm run db:generate` and commit th
 
 ## Data and licences
 
-Dictionary data will come from English Wiktionary via [kaikki.org](https://kaikki.org) (CC BY-SA) and example sentences from [Tatoeba](https://tatoeba.org) (CC BY). An attribution page ships with V1.
+Dictionary data comes from English Wiktionary via [kaikki.org](https://kaikki.org) (CC BY-SA 4.0) and example sentences from [Tatoeba](https://tatoeba.org) (CC BY 2.0 FR). The app's `/about` page credits every source; see [`data/README.md`](data/README.md) for the details.

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ExampleSource from '#lib/components/ExampleSource.svelte';
 	import { actionUrl } from '#lib/url.js';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
@@ -250,12 +251,7 @@
 								<span>
 									<span class="italic">{ex.german}</span>
 									{#if ex.english}<span class="text-stone-500">&ensp;{ex.english}</span>{/if}
-									{#if ex.source === 'ai'}<span
-											class="ml-1 rounded bg-violet-50 px-1 text-xs text-violet-700"
-											title="Drafted by AI"
-										>
-											AI
-										</span>{/if}
+									<ExampleSource example={ex} />
 								</span>
 								<form
 									method="POST"

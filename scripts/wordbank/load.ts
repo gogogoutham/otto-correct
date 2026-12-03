@@ -15,6 +15,7 @@ import postgres from 'postgres';
 import * as schema from '../../src/lib/server/db/schema.js';
 import {
 	getMeta,
+	linkTatoebaExamples,
 	setMeta,
 	storeEntries,
 	type StoredEntry
@@ -55,6 +56,8 @@ try {
 			}
 		});
 		await setMeta(db, META_KEY, sha);
+		const linked = await linkTatoebaExamples(db);
+		if (linked) console.log(`Linked ${linked} collection examples to their Tatoeba sentence`);
 		console.log(
 			`Loaded ${entries.length} entries in ${((Date.now() - started) / 1000).toFixed(0)}s`
 		);

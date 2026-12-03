@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
@@ -38,4 +39,7 @@
 		{/if}
 		<button class="rounded-lg bg-stone-900 px-4 py-2 font-medium text-white">Log in</button>
 	</form>
+	<p class="mt-8 text-xs text-stone-500">
+		<a href={resolve('/about')} class="hover:text-stone-900">Sources and licences</a>
+	</p>
 </main>

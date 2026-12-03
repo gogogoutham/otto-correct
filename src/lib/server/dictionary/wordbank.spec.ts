@@ -11,7 +11,7 @@ import type { ParsedEntry } from './kaikki.js';
 
 type Entry = ParsedEntry & {
 	frequencyRank: number;
-	tatoeba: { german: string; english: string }[];
+	tatoeba: { id: number; german: string; english: string }[];
 };
 
 const entries: Entry[] = gunzipSync(readFileSync('data/wordbank/wordbank.jsonl.gz'))
@@ -122,5 +122,11 @@ describe('word bank', () => {
 			(e) => e.tatoeba.length || e.senses.some((s) => s.examples.length)
 		);
 		expect(withExample.length / entries.length).toBeGreaterThan(0.95);
+	});
+
+	it('keeps the Tatoeba sentence id of every Tatoeba example', () => {
+		const tatoeba = entries.flatMap((e) => e.tatoeba);
+		expect(tatoeba.length).toBeGreaterThan(0);
+		for (const x of tatoeba) expect(Number.isInteger(x.id) && x.id > 0, x.german).toBe(true);
 	});
 });

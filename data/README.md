@@ -19,6 +19,11 @@ production deploys run automatically when the file changes.
   (OpenSubtitles 2018, German), licensed
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - Example sentences: [Tatoeba](https://tatoeba.org), licensed
-  [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/).
+  [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). Each keeps its Tatoeba
+  sentence id, so the app can link to it.
 
 The word bank is a derived work of these sources and is shared under CC BY-SA 4.0.
+
+The app credits these on its `/about` page, generated from `src/lib/sources.ts`. When a source
+is added or changed here, update that file too; `src/lib/sources.spec.ts` checks every link in
+this file appears there.
