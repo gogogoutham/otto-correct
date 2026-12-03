@@ -32,7 +32,12 @@ export const FIXTURE_HEADWORDS = [
 	'zu',
 	'in',
 	'an',
-	'auf'
+	'auf',
+	// The starter prefix meanings of ent- (removal; uncovering; coming into being).
+	'entfernen',
+	'entkommen',
+	'entdecken',
+	'entstehen'
 ];
 
 async function ensureDatabase(url: string) {
