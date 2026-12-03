@@ -12,6 +12,7 @@ import * as table from './db/schema.js';
 import type { Db } from './dictionary/store.js';
 import { addFromDictionary, setDeckStatus, setMeaningTags } from './collection.js';
 import { getCard } from './cards.js';
+import { runGroupBulkAction } from './bulk.js';
 import {
 	addMember,
 	getGroup,
@@ -139,6 +140,50 @@ describe.skipIf(!url)('groups (database)', () => {
 		expect(queueFor(tagged, cram, { tags: [], pos: 'noun' }, 'en_de')).not.toContain(
 			qualified.cardId
 		);
+	});
+
+	it('marks selected members known from a group page, giving the group a card', async (ctx) => {
+		if (!bankLoaded) ctx.skip();
+		const g = await groupByLabel('to put');
+		const view = await getGroup(db, userId, g.id);
+		expect(view.qualifiedAt).toBeNull();
+		const [a, b, c] = view.members;
+		expect([a, b, c].map((m) => m.deckStatus)).toEqual([
+			'not_in_deck',
+			'not_in_deck',
+			'not_in_deck'
+		]);
+
+		const form = new FormData();
+		form.set('bulk', 'known');
+		form.append('id', String(a.meaningId));
+		form.append('id', String(b.meaningId));
+		const result = await runGroupBulkAction(db, userId, form, async () => [
+			await getGroup(db, userId, g.id)
+		]);
+		expect(result).toEqual({
+			bulk: { message: '2 meanings marked known. to put now has a card.', error: false }
+		});
+
+		const after = await getGroup(db, userId, g.id);
+		expect(after.qualifiedAt).not.toBeNull();
+		expect(after.cardId).not.toBeNull();
+		expect(after.members.map((m) => m.deckStatus)).toEqual([
+			'known',
+			'known',
+			...after.members.slice(2).map(() => 'not_in_deck')
+		]);
+
+		// "All" means every member; nothing new qualifies, so no card message.
+		const all = new FormData();
+		all.set('bulk', 'studying');
+		all.set('all', '1');
+		const again = await runGroupBulkAction(db, userId, all, async () => [
+			await getGroup(db, userId, g.id)
+		]);
+		expect(again).toEqual({
+			bulk: { message: `${after.members.length} meanings moved to studying.`, error: false }
+		});
 	});
 
 	it('builds verb families from base verbs, counting distinct verbs', async (ctx) => {
